@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Building2,
   Check,
-  Database,
   Layers,
   Loader2,
   Search,
@@ -436,17 +435,6 @@ export function App() {
           />
         )}
       </main>
-
-      {/* Minimal Enterprise Footer */}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-[11px] text-slate-400 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-1.5">
-            <Database className="h-3.5 w-3.5" />
-            <span>PostgreSQL 17 · NUMERIC(12,2) Exact Precision · Optimistic Locking</span>
-          </div>
-          <span>All timestamps displayed in UTC · Effective dates in store-local calendar</span>
-        </div>
-      </footer>
 
       {/* Edit Modal */}
       {editingRecord && (

@@ -82,22 +82,26 @@ def has_formula_injection_prefix(value: str) -> bool:
 
 def sanitize_csv_text(value: str) -> str:
     """
-    Neutralize CSV formula injection (=, +, -, @, tab, CR prefixes) and control characters
-    in free-text fields such as Product Name (ADR-006).
+    Clean free-text fields (such as Product Name) and reject leading CSV formula
+    injection triggers (=, +, -, @, tab, CR) during validation (ADR-006).
 
-    Neutralization prefixes dangerous values with a single apostrophe (') so Excel/Sheets
-    treats the string strictly as literal text, while remaining idempotent on re-saves.
+    Rejecting formula-prefixed values ensures dangerous payloads like '=SUM(A1)' are
+    blocked from price_records and surfaced in ingestion_job_errors instead.
     """
-    # Remove null bytes and normalize line breaks inside single cell text
-    cleaned = value.replace("\x00", "").replace("\r", " ").replace("\n", " ").strip()
-    if not cleaned:
-        return cleaned
+    raw_without_null = value.replace("\x00", "")
+    if has_formula_injection_prefix(raw_without_null):
+        stripped = raw_without_null.lstrip(" ")
+        trigger = stripped[0] if stripped else raw_without_null[0]
+        raise ValueError(
+            f"Field contains a disallowed leading formula character ({trigger!r})."
+        )
 
-    if cleaned.startswith("'"):
-        return cleaned
-
+    # Normalize embedded line breaks and surrounding whitespace inside single-cell text
+    cleaned = raw_without_null.replace("\r", " ").replace("\n", " ").strip()
     if has_formula_injection_prefix(cleaned):
-        return f"'{cleaned}"
+        raise ValueError(
+            f"Field contains a disallowed leading formula character ({cleaned[0]!r})."
+        )
 
     return cleaned
 

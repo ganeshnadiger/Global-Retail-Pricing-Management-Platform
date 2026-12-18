@@ -88,10 +88,10 @@ async def test_valid_csv_ingestion_and_idempotent_upsert(
 async def test_malformed_partial_success_csv_and_formula_sanitization(
     async_client: httpx.AsyncClient,
 ) -> None:
-    """Verify partial-success handling, row-level errors, and CSV formula-injection defenses."""
+    """Verify partial-success handling, row-level errors, and CSV formula-injection rejection."""
     mixed_csv = (
         "\ufeffStore ID,SKU,Product Name,Price,Date\n"
-        # Row 2: Valid + formula trigger in Product Name (neutralized with leading apostrophe)
+        # Row 2: Invalid formula trigger in Product Name (rejected to prevent CSV formula injection)
         "STR-DE-001,SKU-2001,=CMD|' /C calc'!A0,12.50,2026-12-05\n"
         # Row 3: Invalid negative price
         "STR-US-001,SKU-2002,Espresso Beans,-4.00,2026-12-05\n"
@@ -117,23 +117,30 @@ async def test_malformed_partial_success_csv_and_formula_sanitization(
     assert job_detail["status"] == "PARTIAL_SUCCESS"
     assert job_detail["total_rows"] == 6
     assert job_detail["processed_rows"] == 6
-    assert job_detail["inserted_rows"] == 2
-    assert job_detail["failed_rows"] == 4
-    assert job_detail["errors_total"] == 4
+    assert job_detail["inserted_rows"] == 1
+    assert job_detail["failed_rows"] == 5
+    assert job_detail["errors_total"] == 5
 
     error_rows = {err["row_number"]: err for err in job_detail["errors"]}
-    assert set(error_rows.keys()) == {3, 4, 5, 6}
+    assert set(error_rows.keys()) == {2, 3, 4, 5, 6}
+    assert error_rows[2]["column_name"] == "Product Name"
+    assert error_rows[2]["raw_value"] == "=CMD|' /C calc'!A0"
     assert error_rows[3]["column_name"] == "Price"
     assert error_rows[4]["column_name"] == "Date"
     assert error_rows[5]["column_name"] == "SKU"
     assert error_rows[6]["column_name"] == "Price"
 
-    # Confirm formula-injection payload in Product Name was neutralized with leading apostrophe
+    # Confirm formula-injection payload in Product Name was rejected and not persisted
     de_search = await async_client.get("/api/v1/prices", params={"sku": "SKU-2001"})
     assert de_search.status_code == 200
-    de_record = de_search.json()["items"][0]
-    assert de_record["product_name"].startswith("'")
-    assert de_record["currency_code"] == "EUR"
+    assert de_search.json()["items"] == []
+
+    # Confirm the valid multi-country row was persisted with its store currency
+    jp_search = await async_client.get("/api/v1/prices", params={"sku": "SKU-2006"})
+    assert jp_search.status_code == 200
+    jp_record = jp_search.json()["items"][0]
+    assert jp_record["price"] == "1800.00"
+    assert jp_record["currency_code"] == "JPY"
 
 
 @pytest.mark.asyncio
