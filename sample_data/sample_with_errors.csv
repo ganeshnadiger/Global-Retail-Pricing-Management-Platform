@@ -1,0 +1,11 @@
+Store ID,SKU,Product Name,Price,Date
+US-0001,SKU-DEMO-101,Alpine Espresso Roast Whole Bean 500g,14.99,2026-12-15
+UK-0142,SKU-DEMO-102,Artisan Sourdough Boule 800g,3.85,2026-12-15
+US-0001,SKU-DEMO-101,Alpine Espresso Roast Whole Bean 500g (Weekend Promo),12.99,2026-12-15
+DE-0305,SKU-DEMO-103,Alpenquell Sparkling Mineral Water 6-Pack,-4.50,2026-12-15
+IN-0890,SKU-DEMO-104,Darjeeling First Flush Tea 250g,FREE_PROMO,2026-12-15
+US-0001,SKU-DEMO-105,Roasted California Almonds 500g,9.99,12/15/2026
+UK-0142,,All-Butter Scottish Shortbread Tin 400g,7.25,2026-12-15
+DE-0305,SKU-DEMO-106,=SUM(A1),14.99,2026-12-15
+DE-0305,SKU-DEMO-107,Münchener Brezel Gebäck 300g,2.95,2026-12-15
+IN-0890,SKU-DEMO-108,Himalayan Aged Basmati Rice 5kg,649.00,2026-02-30

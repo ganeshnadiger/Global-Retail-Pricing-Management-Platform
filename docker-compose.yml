@@ -1,0 +1,102 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: retail-pricing-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-retail_pricing}
+      POSTGRES_USER: ${POSTGRES_USER:-pricing_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pricing_password}
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/app/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-pricing_user} -d ${POSTGRES_DB:-retail_pricing}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - pricing-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: retail-pricing-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: ${APP_NAME:-Global Retail Pricing Management API}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-pricing_user}:${POSTGRES_PASSWORD:-pricing_password}@db:5432/${POSTGRES_DB:-retail_pricing}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-20}
+      DB_ECHO: ${DB_ECHO:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173"]}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-50}
+      CSV_CHUNK_SIZE: ${CSV_CHUNK_SIZE:-1000}
+      STRICT_STORE_VALIDATION: ${STRICT_STORE_VALIDATION:-false}
+      DEFAULT_ACTOR_ID: ${DEFAULT_ACTOR_ID:-regional-analyst@globalretail.com}
+      UPLOAD_TEMP_DIR: /tmp/pricing_uploads
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - upload_spool:/tmp/pricing_uploads
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys, urllib.request; resp = urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4); sys.exit(0 if resp.status == 200 else 1)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - pricing-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+    container_name: retail-pricing-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/nginx-health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+    networks:
+      - pricing-net
+
+volumes:
+  postgres_data:
+    driver: local
+  upload_spool:
+    driver: local
+
+networks:
+  pricing-net:
+    driver: bridge
