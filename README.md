@@ -9,7 +9,7 @@ An enterprise-grade, full-stack pricing ingestion, search, governance, and audit
 Global retail chains ingest thousands of daily store-level price feeds while regional analysts simultaneously execute targeted price overrides and promotional adjustments. Silent overwrites, floating-point rounding drift, out-of-memory file uploads, and missing audit trails directly cause margin erosion and regulatory non-compliance.
 
 This repository delivers both:
-1. **Enterprise System Architecture (Deliverables 1–5):** C4 Level 1 & Level 2 architecture, six formal Architectural Decision Records (ADRs), Multiple store capacity estimation, Non-Functional Requirement (NFR) control matrix, PostgreSQL 17 partitioning blueprint, and operational assumptions.
+1. **Enterprise System Architecture (Deliverables 1–5):** Documented in full inside [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (C4 Level 1 & Level 2 diagrams, six formal Architectural Decision Records, capacity estimation, NFR control matrix, assumptions, and PostgreSQL 17 DDL/partitioning blueprint), with endpoint schemas in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
 2. **Production-Style Local Reference Stack (Deliverable 6):** A zero-placeholder, containerized application powered by **React 19 + TypeScript + Tailwind CSS**, **Python 3.12 + FastAPI + SQLAlchemy 2.0 (async)**, and **PostgreSQL 17**, orchestrated via **Docker Compose** with automated `pytest` integration tests and multi-country sample CSV feeds.
 
 ### Core Capabilities
@@ -97,36 +97,7 @@ curl "http://localhost:8000/api/v1/prices?store_id=US-0001&product_name=Espresso
 
 ---
 
-## Evaluator Demo Walkthrough
-
-Follow these five guided steps at `http://localhost:3000` to evaluate every functional and non-functional capability:
-
-1. **Valid Feed Ingestion & Idempotency**
-   - Open **Upload Pricing Feed**, drag and drop `sample_data/sample_pricing_feed.csv`, and click **Upload**.
-   - Observe the `202 Accepted` async job transition rapidly to `COMPLETED` with **25 total / 25 inserted / 0 failed**.
-   - Re-upload the exact same file: observe zero duplicate rows created and zero redundant audit log bloat (idempotent natural-key upsert).
-2. **Resilience, Partial Success & Formula-Injection Protection**
-   - Upload `sample_data/sample_with_errors.csv`.
-   - Observe terminal status `PARTIAL_SUCCESS`: valid rows commit (including the duplicate `(US-0001, SKU-DEMO-101, 2026-12-15)` resolving via **last-row-wins** to `$12.99`), while every invalid row (negative price, `FREE_PROMO`, `12/15/2026`, `2026-02-30`, empty SKU, `=SUM(A1)`) appears in the expandable **Row-Level Error Table** with exact row number, column name, raw value, and reason.
-   - Click **Download Errors (.csv)** and inspect the exported file to verify dangerous leading formula characters (`=`, `+`, `-`, `@`) are neutralized for Excel safety.
-3. **Multi-Criteria Search, Sorting & Server-Side Pagination**
-   - Switch to **Search & Manage Prices**.
-   - Filter by `Store ID = US-0001`, partial `Product Name = Espresso`, date range `2026-12-15` to `2026-12-16`, or price bounds (`Min Price` / `Max Price`).
-   - Sort columns (Price, Effective Date, Store ID, Updated At) and navigate pages.
-4. **Optimistic Concurrency Control (`HTTP 409 Conflict`)**
-   - Open `http://localhost:3000` in **two browser tabs** (Tab A and Tab B).
-   - Optionally change the **Operator Identity (`X-Actor-Id`)** selector in the top header bar (e.g., `alice-pricing@globalretail.com` in Tab A, `bob-storeops@globalretail.com` in Tab B).
-   - Open the **Edit** modal for the exact same pricing record in **both** Tab A and Tab B (both load `version: 1`).
-   - In **Tab A**, change the price, enter a change reason, and click **Save Changes** (succeeds -> `version: 2`).
-   - In **Tab B**, submit a different price using stale `version: 1`.
-   - Observe the **`409 Conflict` banner** showing the server's fresher record and click **Reload Latest Record** to refresh cleanly without losing visibility of concurrent edits.
-5. **Immutable Audit History Inspection**
-   - Click **History** on the edited row to open the **Audit History Drawer**.
-   - Verify the chronological timeline displaying both the original `CSV_FEED` creation and subsequent `MANUAL_UI` edit(s), including exact old/new price diffs, actor identities, change reasons, version increments, and UTC timestamps.
-
----
-
-## Deliverable 1: Context Diagram (C4 Level 1)
+## Context Diagram
 
 The Global Retail Pricing Management Platform acts as the system of record for store-level pricing across Multiple retail locations, bridging automated ERP/POS feeds, regional pricing teams, and downstream point-of-sale synchronization.
 
@@ -143,18 +114,18 @@ The Global Retail Pricing Management Platform acts as the system of record for s
 
 ---
 
-## Deliverable 2: Solution Architecture (C4 Level 2)
+## Solution Architecture
 
-### 2.1 Target Production Cloud Architecture (Multiple Global Stores)
+### Target Production Cloud Architecture (Multiple Global Stores)
 
 ![Solution Architecture](<docs/Solution Architecture.png>)
 
-### 2.2 Local Reference Implementation (Docker Compose)
+### Local Reference Implementation (Docker Compose)
 
 ![Local Reference Implementation](<docs/Local Implementation.png>)
 
 
-### 2.3 Local Implementation vs. Multiple Store Production Target
+### Local Implementation vs. Multiple Store Production Target
 
 | Architectural Concern | Local Reference Implementation (Docker Compose) | Multiple Store Production Target | Abstraction Boundary |
 | --- | --- | --- | --- |
@@ -168,48 +139,7 @@ The Global Retail Pricing Management Platform acts as the system of record for s
 
 ---
 
-## Deliverable 3: Architectural Design Decisions (ADRs)
-
-| ADR | Decision Summary | Key Trade-Offs & Mitigations |
-| --- | --- | --- |
-| **ADR-001: Relational Schema, Monetary Precision & Partitioning** | PostgreSQL 17 with `NUMERIC(12, 2)` (`CHECK (price >= 0)`), natural unique key `(store_id, sku, effective_date)` paired with surrogate `UUID`, composite B-tree + `pg_trgm` GIN trigram index on `LOWER(product_name)`, and monthly `RANGE (effective_date)` partitioning in production. | GIN trigram index adds ~15–25% insert overhead; mitigated via 1,000-row batched upserts and conditional updates that skip unchanged `product_name` writes. |
-| **ADR-002: Async Chunked CSV Ingestion & Partial Success** | `POST /api/v1/feeds/upload` validates headers/MIME/size, computes SHA-256 while streaming to disk, and returns `202 Accepted` with `job_id`. Background processing runs 1,000-row chunks with intra-chunk **last-row-wins** deduplication, Pydantic v2 validation, and `ingestion_job_errors` persistence (`COMPLETED`, `PARTIAL_SUCCESS`, `FAILED`). | Partial chunk commits mean a mid-file crash leaves earlier chunks committed; mitigated by idempotent upserts and `Idempotency-Key` support so re-uploads converge safely. |
-| **ADR-003: Optimistic Concurrency Control (`HTTP 409`)** | Integer `version` column on `price_records` incremented on every meaningful UI edit or CSV price/name change. `PUT /api/v1/prices/{id}` executes `WHERE id = :id AND version = :expected_version`; 0 matched rows returns `HTTP 409 Conflict` containing `latest_record`. | Requires clients to pass `version`; cleanly encapsulated in TypeScript contracts and the Edit Modal's one-click reload flow. |
-| **ADR-004: Transactional Immutable Audit Trail** | Every create/update writes to append-only `price_audit_logs` (`CSV_FEED`, `MANUAL_UI`, `API`) in the **same ACID transaction** as the price mutation. Batch CSV upserts snapshot existing keys per chunk to diff inserts vs. real updates without $N+1$ queries. | Adds write I/O on bulk feeds; mitigated by chunked bulk audit inserts and skipping identical no-op re-uploads. |
-| **ADR-005: Multi-Country Extensibility** | `stores` master table tracks `country_code` (ISO 3166-1), `region_code`, `currency_code` (ISO 4217), and IANA `timezone`. Business `effective_date` is stored as timezone-naive SQL `DATE` (store local day), while system/audit timestamps use UTC `TIMESTAMPTZ`. Frontend formats currencies with `Intl.NumberFormat`. | Cross-country nominal price-range filters span currencies unless filtered by `store_id` or `currency_code`; extensible to FX-normalized analytics views. |
-| **ADR-006: CSV Security & Defense-in-Depth** | Strict `.csv` + MIME + UTF-8/BOM + 50 MB size cap, constant-memory 64 KB streaming (never `await file.read()`), CSV formula-injection neutralization (`=`, `+`, `-`, `@`, `\t`, `\r`) on ingestion and error export, parameterized SQLAlchemy 2.0 queries, and strict sort-column allowlists. | Strict character validation on `store_id`/`sku` (`^[A-Za-z0-9._-]+$`) rejects unusual ERP symbols while safely neutralizing formula characters in `product_name` and exported error CSVs. |
-
----
-
-## Deliverable 4: Capacity Estimation & NFR Mapping
-
-### 4.1 Back-of-the-Envelope Capacity Estimation (Multiple Global Stores)
-
-| Metric | Baseline Assumption | Calculation | Design Target |
-| --- | --- | --- | --- |
-| **Active Catalog Size** | Multiple stores $\times$ 20,000 active SKUs/store (range: 10k–50k) | $3{,}000 \times 20{,}000$ | **60M active rows** (150M upper bound) |
-| **Daily Delta Ingestion** | $\approx 5\%$ of SKUs change price/day across all stores | $60\text{M} \times 5\%$ | **3M delta rows/day** ($\approx 270\text{ MB}$ raw CSV/day) |
-| **Peak Ingestion Spike** | Regional midnight rollout / promo (500 stores $\times$ 10k SKUs in 15 min) | $5{,}000{,}000 \div 900\text{ s}$ | **$\approx 5{,}600$ rows/sec** (design for **15,000 rows/sec** burst) |
-| **Storage Footprint (24 Mo)** | $\approx 450$ B/row effective (tuple + B-tree + GIN trigram + $20\%$ bloat) | $(60\text{M} + 2.19\text{B deltas}) \times 450\text{ B}$ | **$\approx 1.0\text{ TB}$ hot DB** (monthly partition pruning); $\approx 300\text{ GB/yr}$ audit logs |
-| **Search Traffic (Read QPS)** | Multiple store leads + 500 analysts; $15\%$ peak concurrency, 1 query/2s | $525 \times 0.5\text{ QPS}$ ($2\times$ promo burst) | **$\approx 150$ QPS avg / 500 QPS peak** |
-| **Manual Edit Traffic (Write TPS)** | Targeted analyst overrides and store corrections | $\approx 2\%$–$5\%$ of read volume | **$\approx 5$ TPS avg / 25 TPS peak** |
-| **Worker Sizing (Prod)** | 1,000-row batch upsert $\approx 60\text{ ms}$/batch/worker ($\approx 16\text{k}$ rows/sec per 10 workers) | 10–16 async ingestion workers | **$< 3\text{ min}$ SLA** for 1M-row regional batch |
-
-### 4.2 NFR-to-Architecture Control Matrix
-
-| NFR Category | Enterprise SLO / Target | Concrete Architectural Controls |
-| --- | --- | --- |
-| **Scalability** | Multiple stores; 150M+ rows with zero downtime | Stateless FastAPI pods (Kubernetes HPA); Kafka / Service Bus + autoscaled Worker Pool; PostgreSQL monthly `RANGE` partitioning; Read Replicas; PgBouncer transaction pooling. |
-| **Performance / Latency** | Search $p_{95} < 250\text{ ms}$, $p_{99} < 500\text{ ms}$; Edit $p_{95} < 150\text{ ms}$; Upload ACK $< 300\text{ ms}$ | Composite B-tree indexes (`(store_id, effective_date DESC, sku)`, `(sku, effective_date DESC)`); `pg_trgm` GIN index; bounded server-side pagination ($\text{page\_size} \le 100$); async `202 Accepted` decoupling; Redis hot cache. |
-| **High Availability & DR** | **$99.95\%$ uptime**; **RPO $< 1\text{ min}$**, **RTO $< 15\text{ min}$** | Multi-AZ Kubernetes (min 3 replicas, PDBs); PostgreSQL Multi-AZ synchronous standby + automated failover; continuous WAL archiving for PITR + cross-region encrypted snapshots; DLQ replay. |
-| **Data Integrity** | Zero lost updates; exact penny precision; $100\%$ edit traceability | `NUMERIC(12, 2)` + `CHECK (price >= 0)`; unique natural key `(store_id, sku, effective_date)`; optimistic lock (`version` -> `409 Conflict`); transactional `price_audit_logs`; SHA-256 & `Idempotency-Key`. |
-| **Security & Compliance** | Zero unauthorized cross-region edits; TLS/KMS encryption; audit non-repudiation | TLS 1.3 + KMS AES-256; OIDC/JWT AuthN + Country/Store RBAC; WAF & rate limits; streaming upload caps & CSV formula-injection neutralization; parameterized ORM queries; non-root containers; GDPR data minimization. |
-| **Observability** | MTTD $< 5\text{ min}$; end-to-end trace correlation | Structured JSON logs with `X-Correlation-Id` & `job_id`; OpenTelemetry tracing; Prometheus RED metrics + ingestion throughput/409 gauges; `/health` DB readiness probes. |
-| **Maintainability** | Zero-downtime releases; $< 15\text{ min}$ local onboarding | Layered codebase (`api -> services -> repositories -> models`); strict TypeScript & Pydantic v2 contracts; SQLAlchemy 2.0 + DDL/Alembic scaffold; async `pytest` suite; one-command Docker Compose. |
-
----
-
-## Deliverable 5: Assumptions & Data Model
+## Assumptions & Data Model
 
 ### Key Functional & Operational Assumptions
 1. **Canonical CSV Schema:** Uploads contain five headers (matched case-insensitively with whitespace trimming): `Store ID`, `SKU`, `Product Name`, `Price`, `Date`.
@@ -271,8 +201,15 @@ CREATE TABLE price_records_partitioned (
 ```text
 retail-pricing-platform/
 ├── .env.example
+├── .gitignore
 ├── docker-compose.yml
 ├── README.md
+├── docs/
+│   ├── ARCHITECTURE.md                  # Deliverables 1–5, ADRs, NFRs, DDL & partitioning
+│   ├── API_CONTRACT.md                  # Complete REST API schemas & error contracts
+│   ├── Context Diagram.png              # C4 Level 1 rendered diagram
+│   ├── Solution Architecture.png        # C4 Level 2 production architecture diagram
+│   └── Local Implementation.png         # Local Docker Compose topology diagram
 ├── sample_data/
 │   ├── sample_pricing_feed.csv          # 25 valid multi-country rows
 │   └── sample_with_errors.csv           # 10 mixed valid + edge-case rows
