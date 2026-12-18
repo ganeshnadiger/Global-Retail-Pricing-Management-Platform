@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ==============================================================================
-# Stage 1: Builder — Install pinned Python 3.12 dependencies into an isolated venv
+# Stage 1: Builder - Install pinned Python 3.12 dependencies into an isolated venv
 # ==============================================================================
 FROM python:3.12-slim AS builder
 
@@ -25,7 +25,7 @@ RUN pip install --upgrade pip \
     && pip install -r requirements.txt
 
 # ==============================================================================
-# Stage 2: Runtime — Minimal non-root Python 3.12 image with healthcheck
+# Stage 2: Runtime - Minimal non-root Python 3.12 image with healthcheck
 # ==============================================================================
 FROM python:3.12-slim AS runtime
 

@@ -72,8 +72,8 @@ The test suite verifies:
 ### 3. Test with Both Sample CSV Feeds
 
 Two realistic datasets are provided in `sample_data/`:
-- `sample_data/sample_pricing_feed.csv` — **25 valid multi-country rows** (`US-0001`, `UK-0142`, `IN-0890`, `DE-0305`, `JP-0512`, `CA-0210`, `AU-0404`, including UTF-8 umlauts).
-- `sample_data/sample_with_errors.csv` — **10 mixed rows** combining valid records, an intra-file duplicate key (last-row-wins upsert verification), a negative price (`-4.50`), a non-numeric price (`FREE_PROMO`), an ambiguous US/EU date (`12/15/2026`), an impossible calendar date (`2026-02-30`), a missing SKU, and a CSV formula-injection string (`=SUM(A1)`).
+- `sample_data/sample_pricing_feed.csv` - **25 valid multi-country rows** (`US-0001`, `UK-0142`, `IN-0890`, `DE-0305`, `JP-0512`, `CA-0210`, `AU-0404`, including UTF-8 umlauts).
+- `sample_data/sample_with_errors.csv` - **10 mixed rows** combining valid records, an intra-file duplicate key (last-row-wins upsert verification), a negative price (`-4.50`), a non-numeric price (`FREE_PROMO`), an ambiguous US/EU date (`12/15/2026`), an impossible calendar date (`2026-02-30`), a missing SKU, and a CSV formula-injection string (`=SUM(A1)`).
 
 You can upload them via the **Upload Pricing Feed** tab in the Web UI (`http://localhost:3000`) or via `curl`:
 
@@ -150,11 +150,11 @@ The Global Retail Pricing Management Platform acts as the system of record for s
 6. **Authentication Boundary:** Production enforces OIDC/JWT claims at the API Gateway. Locally, actor identity is passed cleanly via the `X-Actor-Id` header (switchable in the SPA header bar) to demonstrate multi-user audit trails and `409 Conflict` handling without external IdP setup.
 
 ### Core PostgreSQL 17 Tables (`backend/app/db/init.sql`)
-- `stores` — Multi-country store master (`store_id`, `country_code`, `region_code`, `currency_code`, `timezone`).
-- `ingestion_jobs` — Async CSV job tracker (`PENDING`, `PROCESSING`, `COMPLETED`, `PARTIAL_SUCCESS`, `FAILED`, row counters, `file_checksum`, `idempotency_key`).
-- `ingestion_job_errors` — Granular row-level validation failures (`row_number`, `column_name`, `raw_value`, `error_message`, `raw_row` JSONB).
-- `price_records` — Core pricing catalog with `NUMERIC(12, 2)` price, `UNIQUE (store_id, sku, effective_date)`, integer `version` optimistic lock, composite B-tree indexes, and `pg_trgm` GIN index on `LOWER(product_name)`.
-- `price_audit_logs` — Append-only audit trail linked to `price_records` and `ingestion_jobs` capturing before/after prices, names, versions, source, actor, reason, and UTC timestamp.
+- `stores` - Multi-country store master (`store_id`, `country_code`, `region_code`, `currency_code`, `timezone`).
+- `ingestion_jobs` - Async CSV job tracker (`PENDING`, `PROCESSING`, `COMPLETED`, `PARTIAL_SUCCESS`, `FAILED`, row counters, `file_checksum`, `idempotency_key`).
+- `ingestion_job_errors` - Granular row-level validation failures (`row_number`, `column_name`, `raw_value`, `error_message`, `raw_row` JSONB).
+- `price_records` - Core pricing catalog with `NUMERIC(12, 2)` price, `UNIQUE (store_id, sku, effective_date)`, integer `version` optimistic lock, composite B-tree indexes, and `pg_trgm` GIN index on `LOWER(product_name)`.
+- `price_audit_logs` - Append-only audit trail linked to `price_records` and `ingestion_jobs` capturing before/after prices, names, versions, source, actor, reason, and UTC timestamp.
 
 ### Production Partitioning Blueprint (1B+ Historical Rows)
 Because `effective_date` is already part of the natural unique key `(store_id, sku, effective_date)`, `price_records` transitions cleanly to declarative monthly `RANGE (effective_date)` partitioning (automated via `pg_partman`) without changing application queries or upsert conflict targets:
@@ -205,6 +205,7 @@ retail-pricing-platform/
 ├── docker-compose.yml
 ├── README.md
 ├── docs/
+│   ├── app_screenshots/
 │   ├── ARCHITECTURE.md                  # Deliverables 1–5, ADRs, NFRs, DDL & partitioning
 │   ├── API_CONTRACT.md                  # Complete REST API schemas & error contracts
 │   ├── Context Diagram.png              # C4 Level 1 rendered diagram
@@ -234,3 +235,28 @@ retail-pricing-platform/
     ├── vite.config.ts
     └── src/                             # React 19 + TypeScript + Tailwind CSS v4 SPA
 ```
+
+---
+
+## Application Screenshots
+
+### 1. CSV Feed Upload & Partial-Success Validation
+Drag-and-drop upload with live background job polling, inserted/updated/failed counters, row-level validation errors, and downloadable error CSV reports.
+![CSV Upload and Job Success](<docs/app_screenshots/J.png>)
+![CSV Upload and Job Error and Success](<docs/app_screenshots/C.png>)
+
+### 2. Multi-Criteria Price Search & Multi-Currency Grid
+Server-side filtering across Store ID, SKU, Product Name, Date Range, and Price Range with localized currency formatting (`USD`, `GBP`, `EUR`, `INR`, `JPY`).
+![Price Search Dashboard](<docs/app_screenshots/M.png>)
+![Price Search Dashboard](docs/app_screenshots/N.png)
+
+### 3. Versioned Edit Modal & Optimistic Locking (`409 Conflict`)
+Prevents silent overwrites between concurrent operators or ERP feeds by displaying the latest server record with a one-click reload action.
+![Edit Price](<docs/app_screenshots/H.png>)
+![Edit Price and Conflict Handling](<docs/app_screenshots/I.png>)
+
+### 4. Immutable Audit History Drawer
+Chronological timeline showing old-to-new price diffs, operator identity (`X-Actor-Id`), change reason, and source (`CSV_FEED` vs. `MANUAL_UI`).
+![Audit History Drawer](docs/app_screenshots/L.png)
+
+---

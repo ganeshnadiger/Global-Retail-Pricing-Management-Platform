@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ==============================================================================
-# Stage 1: Builder — Build React 19 + TypeScript + Tailwind SPA via Vite
+# Stage 1: Builder - Build React 19 + TypeScript + Tailwind SPA via Vite
 # ==============================================================================
 FROM node:22-alpine AS builder
 
@@ -22,7 +22,7 @@ COPY . .
 RUN npm run build
 
 # ==============================================================================
-# Stage 2: Runtime — Non-root Nginx serving static SPA + /api reverse proxy
+# Stage 2: Runtime - Non-root Nginx serving static SPA + /api reverse proxy
 # ==============================================================================
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 

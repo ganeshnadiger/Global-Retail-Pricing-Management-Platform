@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Context Diagram — C4 (Context, Containers, Components, and Code) Level 1
+## 1. Context Diagram - C4 (Context, Containers, Components, and Code) Level 1
 
 The Global Retail Pricing Management Platform serves as the system of record for store-level pricing across Multiple retail locations, bridging automated ERP (Enterprise Resource Planning) and POS (Point of Sale) feeds, regional pricing operations, and downstream POS (Point of Sale) synchronization.
 
@@ -54,7 +54,7 @@ flowchart TB
 
 ---
 
-## 2. Solution Architecture — C4 (Context, Containers, Components, and Code) Level 2
+## 2. Solution Architecture - C4 (Context, Containers, Components, and Code) Level 2
 
 To make the boundary unmistakable between the **enterprise production blueprint** (designed to satisfy Multiple store global NFRs [Non-Functional Requirements]) and the **locally runnable reference stack** (built and executed via Docker Compose in Phase 2), both views are shown below alongside their exact 1-to-1 mapping.
 
@@ -115,7 +115,7 @@ flowchart TB
     OutboxRelay --> ColdArchive
 ```
 
-### 2.2 Local Reference Implementation (Docker Compose — Built in Phase 2)
+### 2.2 Local Reference Implementation (Docker Compose - Built in Phase 2)
 
 ```mermaid
 flowchart LR
@@ -153,13 +153,13 @@ The locally runnable Docker Compose architecture preserves clean port-and-adapte
 
 ---
 
-## 3. Architectural Design Decisions — ADRs (Architectural Decision Records)
+## 3. Architectural Design Decisions - ADRs (Architectural Decision Records)
 
 ### ADR-001 (Architectural Decision Record 001): Relational Schema, Monetary Precision, Natural Upsert (Update or Insert) Key & Partitioning
 * **Context:** Retail pricing requires exact financial arithmetic, high-volume idempotent upserts (update-or-insert operations) across Multiple stores, fast multi-criteria filtering (including partial product name search), and scalable multi-year retention.
 * **Decision:**
   1. Use PostgreSQL 17 with `NUMERIC(12, 2)` for `price` (supports up to `9,999,999,999.99` across high-denomination currencies like JPY [Japanese Yen], IDR [Indonesian Rupiah], and VND [Vietnamese Dong] with zero floating-point rounding drift) and `CHECK (price >= 0)`.
-  2. Enforce a natural business uniqueness constraint on `(store_id, sku, effective_date)`—where SKU stands for Stock Keeping Unit—while retaining a surrogate UUID (Universally Unique Identifier) (`id`) for stable REST (Representational State Transfer) identifiers (`PUT /api/v1/prices/{id}`) and foreign-key audit links.
+  2. Enforce a natural business uniqueness constraint on `(store_id, sku, effective_date)`-where SKU stands for Stock Keeping Unit-while retaining a surrogate UUID (Universally Unique Identifier) (`id`) for stable REST (Representational State Transfer) identifiers (`PUT /api/v1/prices/{id}`) and foreign-key audit links.
   3. Index using targeted composite B-tree (Balanced Tree) indexes (`(store_id, effective_date DESC, sku)`, `(sku, effective_date DESC)`, `(price)`) plus a `pg_trgm` (PostgreSQL Trigram Extension) GIN (Generalized Inverted Index) index on `LOWER(product_name)` for sub-50ms (milliseconds) substring (`ILIKE '%term%'`) searches.
   4. In production, declaratively partition `price_records` by `RANGE (effective_date)` (monthly partitions) so historical data can be detached/archived in milliseconds (`DETACH PARTITION`) without vacuum storms. Note that `effective_date` is already part of the natural key `(store_id, sku, effective_date)`, making it natively compatible with PostgreSQL's partition key uniqueness requirement.
 * **Alternatives Considered:**
@@ -178,9 +178,9 @@ The locally runnable Docker Compose architecture preserves clean port-and-adapte
   4. **Partial success:** Each row is validated via Pydantic v2 (version 2) before staging. Invalid rows are persisted to `ingestion_job_errors` (with `row_number`, `column_name`, `raw_value`, `error_message`, and `raw_row` stored as JSONB [Binary JavaScript Object Notation]) while valid rows commit. Terminal status becomes `COMPLETED` (0 errors), `PARTIAL_SUCCESS` (some valid + some invalid), or `FAILED` (fatal file error or 0 valid rows).
   5. **Idempotency:** Supports optional `Idempotency-Key` header (returns existing job if replayed) and natural-key upsert (update or insert) semantics so re-uploading the same CSV (Comma-Separated Values) file is inherently safe and non-duplicative.
 * **Alternatives Considered:**
-  * *All-or-nothing transaction:* One bad date on row 48,912 rejects 48,911 valid store price updates before store opening—unacceptable operationally.
+  * *All-or-nothing transaction:* One bad date on row 48,912 rejects 48,911 valid store price updates before store opening-unacceptable operationally.
   * *PostgreSQL `COPY` into staging table:* Fast for clean bulk loads, but lacks row-level Pydantic validation, formula-injection sanitization, and granular column error attribution without complex staging SQL (Structured Query Language).
-* **Trade-offs & Mitigations:** Partial commits mean a failed mid-file crash leaves earlier chunks committed. Mitigated by idempotent upserts—re-running the file safely converges to the exact target state.
+* **Trade-offs & Mitigations:** Partial commits mean a failed mid-file crash leaves earlier chunks committed. Mitigated by idempotent upserts-re-running the file safely converges to the exact target state.
 
 ---
 
@@ -230,7 +230,7 @@ The locally runnable Docker Compose architecture preserves clean port-and-adapte
 * **Context:** Accepting file uploads from Multiple distributed store endpoints introduces risks of OOM (Out of Memory) denial-of-service, malformed encoding attacks, SQL (Structured Query Language) injection, and CSV (Comma-Separated Values) Formula Injection (DDE [Dynamic Data Exchange] attacks when analysts export error reports and open them in Microsoft Excel).
 * **Decision:**
   1. **Upload Guardrails:** Validate `.csv` extension, allowed MIME (Multipurpose Internet Mail Extensions) types (`text/csv`, `application/vnd.ms-excel`, `text/plain`), UTF-8 (Unicode Transformation Format - 8-bit) / UTF-8-BOM (Byte Order Mark) decoding, required header schema, and hard file size limit (`MAX_UPLOAD_SIZE_MB`, default 50 MB [Megabytes] locally; presigned S3 [Simple Storage Service] upload up to 500 MB [Megabytes] in prod [production]).
-  2. **Constant-Memory Streaming:** Read uploads in 64 KB (Kilobytes) chunks to a spooled file and parse incrementally via Python's `csv.DictReader` generator—never `await file.read()` into RAM (Random Access Memory).
+  2. **Constant-Memory Streaming:** Read uploads in 64 KB (Kilobytes) chunks to a spooled file and parse incrementally via Python's `csv.DictReader` generator-never `await file.read()` into RAM (Random Access Memory).
   3. **CSV (Comma-Separated Values) Formula Injection Neutralization:** Reject or sanitize leading formula triggers (`=`, `+`, `-`, `@`, `\t`, `\r`) in string fields (`store_id`, `sku`, `product_name`) during validation, and prefix dangerous cells with a single quote (`'`) when generating downloadable CSV (Comma-Separated Values) error reports.
   4. **Zero SQL (Structured Query Language) Injection Surface:** Exclusively use SQLAlchemy 2.0 parameterized Core / ORM (Object-Relational Mapping) expressions and strict allowlists for dynamic `sort_by` and `sort_order` query parameters.
 * **Alternatives Considered:**
@@ -249,9 +249,9 @@ The locally runnable Docker Compose architecture preserves clean port-and-adapte
 | **Daily Delta Ingestion** | $\approx 5\%$ of SKUs (Stock Keeping Units) change price/day across all stores | $60\text{M} \times 5\%$ | **3M (3 Million) delta rows/day** ($\approx 270\text{ MB}$ [Megabytes] raw CSV [Comma-Separated Values]/day) |
 | **Peak Ingestion Spike** | Regional midnight rollout or major promo (promotional) event (500 stores $\times$ 10k [10,000] SKUs in 15 min [minutes]) | $5{,}000{,}000 \div 900\text{ s}$ | **$\approx 5{,}600$ rows/sec (second)** (Design for **15,000 rows/sec** burst) |
 | **Storage Footprint (24 Mo [Months])** | $\approx 450$ bytes/row effective (tuple + B-tree [Balanced Tree] + GIN [Generalized Inverted Index] trigram + $20\%$ bloat) | $(60\text{M} + 2.19\text{B deltas}) \times 450\text{ B}$ | **$\approx 1.0\text{ TB}$ (Terabyte) hot DB (Database)** (pruned monthly via partitions); $\approx 300\text{ GB}$ (Gigabytes)/yr (year) audit logs |
-| **Search Traffic — Read QPS (Queries Per Second)** | Multiple store leads + 500 analysts; $15\%$ peak concurrency, 1 query/2s (seconds) | $525\text{ active users} \times 0.5\text{ QPS}$ ($2\times$ promo burst) | **$\approx 150$ QPS (Queries Per Second) avg (average) / 500 QPS peak** |
-| **Manual Edit Traffic — Write TPS (Transactions Per Second)** | Targeted analyst overrides and store corrections | $\approx 2\%$–$5\%$ of read volume | **$\approx 5$ TPS (Transactions Per Second) avg (average) / 25 TPS peak** |
-| **Worker Sizing — Prod (Production)** | 1,000-row batch upsert $\approx 60\text{ ms}$ (milliseconds)/batch per worker ($\approx 16\text{k}$ [16,000] rows/sec per 10 workers) | 10–16 async (asynchronous) ingestion workers | **$< 3\text{ min}$ (minutes) SLA (Service Level Agreement)** for 1M (1 Million)-row regional batch |
+| **Search Traffic - Read QPS (Queries Per Second)** | Multiple store leads + 500 analysts; $15\%$ peak concurrency, 1 query/2s (seconds) | $525\text{ active users} \times 0.5\text{ QPS}$ ($2\times$ promo burst) | **$\approx 150$ QPS (Queries Per Second) avg (average) / 500 QPS peak** |
+| **Manual Edit Traffic - Write TPS (Transactions Per Second)** | Targeted analyst overrides and store corrections | $\approx 2\%$–$5\%$ of read volume | **$\approx 5$ TPS (Transactions Per Second) avg (average) / 25 TPS peak** |
+| **Worker Sizing - Prod (Production)** | 1,000-row batch upsert $\approx 60\text{ ms}$ (milliseconds)/batch per worker ($\approx 16\text{k}$ [16,000] rows/sec per 10 workers) | 10–16 async (asynchronous) ingestion workers | **$< 3\text{ min}$ (minutes) SLA (Service Level Agreement)** for 1M (1 Million)-row regional batch |
 
 ### NFR (Non-Functional Requirement)-to-Architecture Control Matrix
 
@@ -261,7 +261,7 @@ The locally runnable Docker Compose architecture preserves clean port-and-adapte
 | **Performance / Latency** | Search p95 (95th Percentile) $< 250\text{ ms}$ (milliseconds), p99 (99th Percentile) $< 500\text{ ms}$; Edit p95 $< 150\text{ ms}$; Upload ACK (Acknowledgment) $< 300\text{ ms}$ | Composite B-tree (Balanced Tree) indexes covering `(store_id, effective_date DESC, sku)` and `(sku, effective_date DESC)`; `pg_trgm` (PostgreSQL Trigram Extension) GIN (Generalized Inverted Index) index for substring product search; keyset/bounded server-side pagination (`page_size` $\le 100$); async (asynchronous) `202 Accepted` upload decoupling; Redis caching for hot job status & store metadata. |
 | **HA (High Availability) & DR (Disaster Recovery)** | **$99.95\%$ uptime** ($\approx 4.38$ hrs [hours]/yr [year]); **RPO (Recovery Point Objective) $< 1\text{ min}$ (minute)**, **RTO (Recovery Time Objective) $< 15\text{ min}$ (minutes)** | Multi-AZ (Multiple Availability Zones) Kubernetes deployment (min [minimum] 3 replicas, PodDisruptionBudgets); PostgreSQL Multi-AZ synchronous standby + automated failover (Patroni / RDS [Relational Database Service] Multi-AZ); continuous WAL (Write-Ahead Log) archiving for PITR (Point-in-Time Recovery) + cross-region encrypted snapshots; DLQ (Dead-Letter Queue) replay for failed ingestion jobs. |
 | **Data Integrity** | Zero lost updates; exact penny precision; $100\%$ edit traceability | `NUMERIC(12, 2)` + `CHECK (price >= 0)`; natural unique constraint `(store_id, sku, effective_date)`; optimistic locking (`version` -> HTTP [Hypertext Transfer Protocol] `409 Conflict`); transactional `price_audit_logs`; intra-chunk deduplication + SHA-256 (Secure Hash Algorithm 256-bit) checksum & `Idempotency-Key`. |
-| **Security & Compliance — GDPR (General Data Protection Regulation) / SOX (Sarbanes-Oxley Act)** | Zero unauthorized cross-region edits; encrypted data in transit & at rest; audit non-repudiation | TLS (Transport Layer Security) 1.3 everywhere + KMS (Key Management Service) AES-256 (Advanced Encryption Standard 256-bit) at rest; OIDC (OpenID Connect) / JWT (JSON Web Token) AuthN (Authentication) + Store/Country RBAC (Role-Based Access Control); WAF (Web Application Firewall) + rate limiting; streaming upload size caps + CSV (Comma-Separated Values) formula-injection sanitization; parameterized SQLAlchemy queries; non-root Docker containers; GDPR (General Data Protection Regulation) data minimization (storing opaque operator IDs [Identifiers] rather than raw PII [Personally Identifiable Information] in pricing tables; regional residency via EU [European Union] / US [United States] DB [Database] clusters if legally mandated). |
+| **Security & Compliance - GDPR (General Data Protection Regulation) / SOX (Sarbanes-Oxley Act)** | Zero unauthorized cross-region edits; encrypted data in transit & at rest; audit non-repudiation | TLS (Transport Layer Security) 1.3 everywhere + KMS (Key Management Service) AES-256 (Advanced Encryption Standard 256-bit) at rest; OIDC (OpenID Connect) / JWT (JSON Web Token) AuthN (Authentication) + Store/Country RBAC (Role-Based Access Control); WAF (Web Application Firewall) + rate limiting; streaming upload size caps + CSV (Comma-Separated Values) formula-injection sanitization; parameterized SQLAlchemy queries; non-root Docker containers; GDPR (General Data Protection Regulation) data minimization (storing opaque operator IDs [Identifiers] rather than raw PII [Personally Identifiable Information] in pricing tables; regional residency via EU [European Union] / US [United States] DB [Database] clusters if legally mandated). |
 | **Observability** | MTTD (Mean Time to Detect) $< 5\text{ min}$ (minutes); end-to-end trace correlation from UI (User Interface) upload to DB (Database) upsert | Structured JSON (JavaScript Object Notation) logging with `correlation_id` & `job_id`; OpenTelemetry distributed tracing across API (Application Programming Interface) -> Queue -> Worker -> PostgreSQL; Prometheus RED (Rate, Errors, and Duration) metrics (request rate, error rate, duration, ingestion rows/sec, chunk failures, `409 Conflict` rate); `/health` liveness/readiness probes. |
 | **Maintainability** | Zero-downtime deployments; $< 15\text{ min}$ (minutes) new-engineer local onboarding | Clean layered architecture (`api -> services -> repositories -> models`); strict TS (TypeScript) + Pydantic v2 (version 2) contracts; SQLAlchemy 2.0 + versioned SQL (Structured Query Language) / Alembic migrations; automated `pytest` integration suite; one-command `docker compose up --build` local stack. |
 
@@ -286,7 +286,7 @@ The locally runnable Docker Compose architecture preserves clean port-and-adapte
 10. **Search Expectations:** Analysts primarily filter by `store_id`, `sku`, `date_from`/`date_to`, `min_price`/`max_price`, and partial case-insensitive `product_name`, viewing paginated tables of 20–100 records per page.
 
 ### Multi-Country & Security Assumptions
-11. **Store Master Auto-Provisioning (Local Demo Mode):** The local DB (Database) seeds realistic multi-country stores — US (United States), UK (United Kingdom), DE (Germany), IN (India), JP (Japan), CA (Canada), AU (Australia). If a CSV (Comma-Separated Values) file references a new `Store ID` (Identifier) not yet in `stores`, the reference implementation auto-registers it with default metadata (`US` [United States] / `USD` [United States Dollar]) when `STRICT_STORE_VALIDATION=false` so evaluators can test arbitrary store IDs (Identifiers) seamlessly, while production enforces `STRICT_STORE_VALIDATION=true` against the ERP (Enterprise Resource Planning) Store Master.
+11. **Store Master Auto-Provisioning (Local Demo Mode):** The local DB (Database) seeds realistic multi-country stores - US (United States), UK (United Kingdom), DE (Germany), IN (India), JP (Japan), CA (Canada), AU (Australia). If a CSV (Comma-Separated Values) file references a new `Store ID` (Identifier) not yet in `stores`, the reference implementation auto-registers it with default metadata (`US` [United States] / `USD` [United States Dollar]) when `STRICT_STORE_VALIDATION=false` so evaluators can test arbitrary store IDs (Identifiers) seamlessly, while production enforces `STRICT_STORE_VALIDATION=true` against the ERP (Enterprise Resource Planning) Store Master.
 12. **AuthN (Authentication) Boundary:** In production, an upstream API (Application Programming Interface) Gateway / OIDC (OpenID Connect) provider injects verified identity claims. Locally, authentication is abstracted behind a clean `X-Actor-Id` header (configurable in the UI [User Interface] header bar) so reviewers can test multi-user audit trails and concurrent `409 Conflict` edits without configuring an external IdP (Identity Provider).
 
 ---
@@ -328,7 +328,7 @@ retail-pricing-platform/
 │       │   └── pricing_service.py       # Search, edit with HTTP 409 handling, audit history retrieval
 │       ├── api/
 │       │   ├── __init__.py
-│       │   ├── health.py                # GET /health — DB (Database) connectivity check
+│       │   ├── health.py                # GET /health - DB (Database) connectivity check
 │       │   └── v1/
 │       │       ├── __init__.py
 │       │       ├── router.py            # API (Application Programming Interface) v1 (version 1) router aggregator
@@ -367,7 +367,7 @@ retail-pricing-platform/
 
 ---
 
-## 7. Database Schema — PostgreSQL 17 DDL (Data Definition Language)
+## 7. Database Schema - PostgreSQL 17 DDL (Data Definition Language)
 
 ### Core Transactional Schema (`backend/app/db/init.sql`)
 

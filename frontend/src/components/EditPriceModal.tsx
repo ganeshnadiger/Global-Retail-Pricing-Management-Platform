@@ -363,7 +363,7 @@ export function EditPriceModal({
                                   submittedDraft.price,
                                   conflict.latestRecord.currency_code
                                 )
-                              : '—'}
+                              : '-'}
                           </td>
                           <td className="px-3 py-1.5 font-mono font-semibold text-emerald-700">
                             {formatCurrency(
@@ -375,7 +375,7 @@ export function EditPriceModal({
                         <tr>
                           <td className="px-3 py-1.5 font-medium text-slate-500">Product</td>
                           <td className="px-3 py-1.5 break-words">
-                            {submittedDraft?.productName ?? '—'}
+                            {submittedDraft?.productName ?? '-'}
                           </td>
                           <td className="px-3 py-1.5 font-semibold break-words text-slate-900">
                             {conflict.latestRecord.product_name}

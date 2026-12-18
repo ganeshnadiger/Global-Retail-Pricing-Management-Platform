@@ -178,7 +178,7 @@ export function formatEffectiveDate(isoDate: string): string {
  */
 export function formatUtcTimestamp(isoTimestamp: string | null | undefined): string {
   if (!isoTimestamp) {
-    return '—';
+    return '-';
   }
   const dt = new Date(isoTimestamp);
   if (Number.isNaN(dt.getTime())) {
@@ -205,12 +205,12 @@ export function formatDuration(
   completedAt: string | null | undefined
 ): string {
   if (!startedAt) {
-    return '—';
+    return '-';
   }
   const start = new Date(startedAt).getTime();
   const end = completedAt ? new Date(completedAt).getTime() : Date.now();
   if (Number.isNaN(start) || Number.isNaN(end) || end < start) {
-    return '—';
+    return '-';
   }
   const ms = end - start;
   if (ms < 1000) return `${ms} ms`;

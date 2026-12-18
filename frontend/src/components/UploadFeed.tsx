@@ -599,7 +599,7 @@ export function UploadFeed({
                       : `Finished at ${formatUtcTimestamp(activeJob.completed_at)} · Duration: ${formatDuration(activeJob.started_at ?? activeJob.created_at, activeJob.completed_at)}`}
                   </span>
                   <span className="font-semibold text-slate-800 tabular-nums">
-                    {activeJob.total_rows > 0 ? `${progressPct}%` : isPolling ? 'Working...' : '—'}
+                    {activeJob.total_rows > 0 ? `${progressPct}%` : isPolling ? 'Working...' : '-'}
                   </span>
                 </div>
                 <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -816,7 +816,7 @@ export function UploadFeed({
                                     )}
                                   </td>
                                   <td className="max-w-44 truncate px-3 py-2.5 font-mono text-rose-700">
-                                    {err.raw_value ?? '—'}
+                                    {err.raw_value ?? '-'}
                                   </td>
                                   <td className="px-3 py-2.5 text-slate-700">
                                     {err.error_message}
