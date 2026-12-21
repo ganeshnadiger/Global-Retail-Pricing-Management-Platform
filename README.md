@@ -1,6 +1,6 @@
 # Global Retail Pricing Management Platform
 
-An enterprise-grade, full-stack pricing ingestion, search, governance, and audit platform designed for a global retail chain operating **Multiple stores across multiple countries**.
+A full-stack pricing ingestion, search, governance, and audit platform designed for a global retail chain operating **Multiple stores across multiple countries**.
 
 ---
 
@@ -155,28 +155,6 @@ The Global Retail Pricing Management Platform acts as the system of record for s
 - `ingestion_job_errors` - Granular row-level validation failures (`row_number`, `column_name`, `raw_value`, `error_message`, `raw_row` JSONB).
 - `price_records` - Core pricing catalog with `NUMERIC(12, 2)` price, `UNIQUE (store_id, sku, effective_date)`, integer `version` optimistic lock, composite B-tree indexes, and `pg_trgm` GIN index on `LOWER(product_name)`.
 - `price_audit_logs` - Append-only audit trail linked to `price_records` and `ingestion_jobs` capturing before/after prices, names, versions, source, actor, reason, and UTC timestamp.
-
-### Production Partitioning Blueprint (1B+ Historical Rows)
-Because `effective_date` is already part of the natural unique key `(store_id, sku, effective_date)`, `price_records` transitions cleanly to declarative monthly `RANGE (effective_date)` partitioning (automated via `pg_partman`) without changing application queries or upsert conflict targets:
-
-```sql
-CREATE TABLE price_records_partitioned (
-    id                UUID           NOT NULL DEFAULT gen_random_uuid(),
-    store_id          VARCHAR(32)    NOT NULL REFERENCES stores(store_id),
-    sku               VARCHAR(64)    NOT NULL,
-    product_name      VARCHAR(255)   NOT NULL,
-    price             NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
-    currency_code     CHAR(3)        NOT NULL,
-    effective_date    DATE           NOT NULL,
-    version           INTEGER        NOT NULL DEFAULT 1,
-    last_modified_by  VARCHAR(128)   NOT NULL,
-    last_source       VARCHAR(32)    NOT NULL,
-    created_at        TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
-    updated_at        TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (id, effective_date),
-    CONSTRAINT uq_price_records_part_natural_key UNIQUE (store_id, sku, effective_date)
-) PARTITION BY RANGE (effective_date);
-```
 
 ---
 
