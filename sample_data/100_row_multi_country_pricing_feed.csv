@@ -1,0 +1,101 @@
+Store ID,SKU,Product Name,Price,Date
+STR-US-001,SKU-COF-7001,Ethiopian Yirgacheffe Single Origin Coffee 340g,16.50,2026-12-18
+STR-US-001,SKU-DRY-7002,Vermont Sharp Farmhouse Cheddar 280g,7.25,2026-12-18
+STR-US-001,SKU-BAK-7003,Brooklyn Everything Seeded Bagels 6-Pack,5.99,2026-12-18
+STR-US-001,SKU-PAN-7004,Organic Raw Wildflower Honey 454g,11.49,2026-12-19
+STR-US-001,SKU-BEV-7005,Cold-Pressed Ginger Turmeric Wellness Shot 6x60ml,18.99,2026-12-19
+STR-US-001,SKU-SNK-7006,Dark Chocolate Covered Espresso Beans 250g,8.75,2026-12-20
+STR-US-001,SKU-FRZ-7007,Wild Alaskan Sockeye Salmon Fillets 450g,22.99,2026-12-21
+STR-US-001,SKU-HHC-7008,Eucalyptus Mint Castile Liquid Soap 946ml,14.25,2026-12-22
+STR-US-001,SKU-PAN-7009,Stone-Ground Organic Yellow Cornmeal 680g,4.49,2026-12-23
+STR-US-002,SKU-BAK-7010,San Francisco Artisan Country Sourdough Loaf 900g,7.99,2026-12-18
+STR-US-002,SKU-PAN-7011,Napa Valley Cold-Pressed Avocado Oil 500ml,15.49,2026-12-18
+STR-US-002,SKU-BEV-7012,Organic Ceremonial Matcha Oat Latte 4-Pack,13.99,2026-12-19
+STR-US-002,SKU-DRY-7013,Grass-Fed Cultured Sea Salt Butter 227g,6.29,2026-12-20
+STR-US-002,SKU-SNK-7014,Sonoma Roasted Pistachios Chili Lime 340g,10.95,2026-12-20
+STR-US-002,SKU-PAN-7015,Heirloom San Marzano Whole Peeled Tomatoes 794g,5.79,2026-12-21
+STR-US-002,SKU-PER-7016,Botanical Shea Butter Hand Cream 100ml,12.50,2026-12-22
+STR-US-002,SKU-COF-7001,Ethiopian Yirgacheffe Single Origin Coffee 340g,17.25,2026-12-23
+STR-US-003,SKU-DRY-7017,Wisconsin Aged Gouda Wheel Wedge 300g,8.49,2026-12-18
+STR-US-003,SKU-PAN-7018,Midwest Smokehouse Hickory BBQ Sauce 510g,4.89,2026-12-19
+STR-US-003,SKU-FRZ-7019,Deep Dish Four-Cheese Artisan Pizza 780g,11.99,2026-12-19
+STR-US-003,SKU-SNK-7020,Gourmet Caramel and Cheddar Popcorn Tin 420g,9.50,2026-12-20
+STR-US-003,SKU-BEV-7021,Small-Batch Ginger Beer Craft Soda 4x355ml,7.49,2026-12-21
+STR-US-003,SKU-PAN-7022,Organic Steel-Cut Irish Style Oats 907g,5.49,2026-12-22
+STR-US-003,SKU-HHC-7023,Unscented Plant-Based Laundry Detergent 1.8L,13.79,2026-12-23
+STR-US-003,SKU-COF-7024,Medium Roast Breakfast Blend Ground Coffee 454g,12.99,2026-12-24
+STR-UK-001,SKU-BEV-7025,Earl Grey Bergamot Loose Leaf Tea Tin 200g,6.95,2026-12-18
+STR-UK-001,SKU-DRY-7026,Somerset Vintage Reserve Cheddar 400g,4.65,2026-12-18
+STR-UK-001,SKU-BAK-7027,Traditional Butter Scones with Sultanas 4-Pack,2.80,2026-12-19
+STR-UK-001,SKU-PAN-7028,Seville Orange Thick-Cut Marmalade 340g,3.45,2026-12-19
+STR-UK-001,SKU-DRY-7029,Devonshire Clotted Cream Pot 200g,3.20,2026-12-20
+STR-UK-001,SKU-SNK-7030,Hand-Cooked Sea Salt and Cider Vinegar Crisps 150g,2.35,2026-12-21
+STR-UK-001,SKU-FRZ-7031,Scottish Smoked Haddock Fillets 320g,7.50,2026-12-22
+STR-UK-001,SKU-PER-7032,English Lavender Moisturising Body Wash 400ml,5.90,2026-12-23
+STR-UK-001,SKU-COF-7001,Ethiopian Yirgacheffe Single Origin Coffee 340g,12.75,2026-12-24
+STR-UK-002,SKU-BAK-7033,Lancashire Oven-Bottom Muffins 6-Pack,1.95,2026-12-18
+STR-UK-002,SKU-DRY-7034,Crumbly Lancashire Farmhouse Cheese 250g,3.60,2026-12-19
+STR-UK-002,SKU-PAN-7035,Traditional Malt Vinegar Brewed in Oak 500ml,2.40,2026-12-20
+STR-UK-002,SKU-BEV-7036,Pressed Cox Apple and Elderflower Juice 750ml,3.75,2026-12-20
+STR-UK-002,SKU-SNK-7037,Stem Ginger Dark Chocolate Biscuits 200g,3.15,2026-12-21
+STR-UK-002,SKU-PAN-7038,Organic Red Lentil and Rosemary Soup 600g,3.30,2026-12-22
+STR-UK-002,SKU-HHC-7039,Eco-Friendly Lemon Verbena Dishwashing Liquid 500ml,2.85,2026-12-23
+STR-UK-002,SKU-BEV-7025,Earl Grey Bergamot Loose Leaf Tea Tin 200g,6.75,2026-12-24
+STR-DE-001,SKU-BAK-7040,Bayerisches Bauernbrot Roggenmischbrot 750g,3.69,2026-12-18
+STR-DE-001,SKU-DRY-7041,Alpenmilch Bio Vollmilch Joghurt Natur 500g,1.89,2026-12-18
+STR-DE-001,SKU-PAN-7042,Bayerischer Süßer Hausmachersenf 250ml,2.49,2026-12-19
+STR-DE-001,SKU-BEV-7043,Bio Apfelschorle Naturtrüb 6x500ml,6.99,2026-12-19
+STR-DE-001,SKU-SNK-7044,Nürnberger Elisen-Lebkuchen Edelherb 300g,7.49,2026-12-20
+STR-DE-001,SKU-PAN-7045,Schwarzwälder Tannenhonig Kaltgeschleudert 500g,9.95,2026-12-21
+STR-DE-001,SKU-FRZ-7046,Allgäuer Käsespätzle mit Röstzwiebeln 400g,4.29,2026-12-22
+STR-DE-001,SKU-PER-7047,Kamille Beruhigende Handpflegecreme 75ml,3.95,2026-12-23
+STR-DE-001,SKU-COF-7001,Ethiopian Yirgacheffe Single Origin Coffee 340g,14.90,2026-12-24
+STR-DE-002,SKU-COF-7048,Berliner Rösterei Filterkaffee Bohne 500g,15.50,2026-12-18
+STR-DE-002,SKU-BEV-7049,Bio Mate Erfrischungsgetränk Wenig Zucker 6x330ml,7.80,2026-12-19
+STR-DE-002,SKU-BAK-7050,Dinkel Vollkorn Knäckebrot mit Sesam 250g,2.29,2026-12-20
+STR-DE-002,SKU-PAN-7051,Bio Kürbiskernöl Steirische Art 250ml,8.99,2026-12-20
+STR-DE-002,SKU-DRY-7052,Bio Haferdrink Barista Edition 1L,2.19,2026-12-21
+STR-DE-002,SKU-SNK-7053,Geröstete Haselnüsse mit Meersalz 200g,4.79,2026-12-22
+STR-DE-002,SKU-HHC-7054,Öko Geschirrspültabs Citrus 40 Stück,6.49,2026-12-23
+STR-DE-002,SKU-PAN-7045,Schwarzwälder Tannenhonig Kaltgeschleudert 500g,10.25,2026-12-24
+STR-IN-001,SKU-COF-7055,Chikmagalur Estate Peaberry Filter Coffee 500g,485.00,2026-12-18
+STR-IN-001,SKU-PAN-7056,Coorg Wild Forest Multiflora Raw Honey 500g,560.00,2026-12-18
+STR-IN-001,SKU-PAN-7057,Cold-Pressed Wood-Churned Groundnut Oil 1L,415.00,2026-12-19
+STR-IN-001,SKU-DRY-7058,Fresh Malai Paneer Artisanal Block 250g,135.00,2026-12-19
+STR-IN-001,SKU-SNK-7059,Roasted Peri-Peri Fox Nuts Makhana 100g,195.00,2026-12-20
+STR-IN-001,SKU-PAN-7060,Organic Sona Masoori Unpolished Rice 5kg,540.00,2026-12-21
+STR-IN-001,SKU-BEV-7061,Nilgiri Frost Whole Leaf Green Tea 150g,390.00,2026-12-22
+STR-IN-001,SKU-PER-7062,Mysore Sandalwood and Vetiver Bath Bar 3x125g,275.00,2026-12-23
+STR-IN-001,SKU-PAN-7063,Organic Sprouted Ragi Finger Millet Flour 1kg,165.00,2026-12-24
+STR-IN-002,SKU-PAN-7064,Ratnagiri Alphonso Mango Pulp Sweetened 850g,345.00,2026-12-18
+STR-IN-002,SKU-BEV-7065,Assam CTC Single Estate Masala Chai Blend 500g,425.00,2026-12-19
+STR-IN-002,SKU-SNK-7066,Goan Whole Roasted Salted Cashew Nuts W240 250g,495.00,2026-12-20
+STR-IN-002,SKU-PAN-7067,Kashmiri Mongra Pure Saffron Strands 2g,890.00,2026-12-20
+STR-IN-002,SKU-DRY-7068,Kesar Elaichi Shrikhand Thick Dessert Cup 250g,160.00,2026-12-21
+STR-IN-002,SKU-PAN-7069,Kolhapuri Stone-Ground Spice Masala Mix 200g,185.00,2026-12-22
+STR-IN-002,SKU-HHC-7070,Lemongrass and Neem Natural Floor Cleaner 1L,240.00,2026-12-23
+STR-IN-002,SKU-COF-7055,Chikmagalur Estate Peaberry Filter Coffee 500g,499.00,2026-12-24
+STR-JP-001,SKU-BEV-7071,Shizuoka First-Harvest Sencha Green Tea 100g,1480.00,2026-12-18
+STR-JP-001,SKU-PAN-7072,Kyoto Artisanal White Saikyo Miso Paste 500g,920.00,2026-12-19
+STR-JP-001,SKU-PAN-7073,Cedar-Barrel Aged Organic Shoyu Soy Sauce 500ml,1150.00,2026-12-19
+STR-JP-001,SKU-SNK-7074,Hokkaido Milk Langue de Chat Butter Cookies 18-Pack,1650.00,2026-12-20
+STR-JP-001,SKU-FRZ-7075,Sanuki Thick Chewy Udon Noodle Portions 5-Pack,680.00,2026-12-21
+STR-JP-001,SKU-BEV-7076,Kochi Fresh Pressed Yuzu Citrus Juice 300ml,1280.00,2026-12-22
+STR-JP-001,SKU-PER-7077,Camellia Tsubaki Hydrating Hair Oil 60ml,1890.00,2026-12-23
+STR-JP-001,SKU-SNK-7078,Wasabi Roasted Crispy Seaweed Nori Snacks 12-Pack,790.00,2026-12-24
+STR-CA-001,SKU-PAN-7079,Québec Dark Robust Organic Maple Syrup 500ml,15.49,2026-12-18
+STR-CA-001,SKU-FRZ-7080,Wild Canadian Boreal Blueberries Frozen 600g,7.99,2026-12-19
+STR-CA-001,SKU-BAK-7081,Montréal Wood-Fired Sesame Bagels 6-Pack,6.49,2026-12-19
+STR-CA-001,SKU-DRY-7082,Ontario Artisanal Aged White Cheddar Curds 300g,7.25,2026-12-20
+STR-CA-001,SKU-SNK-7083,Maple Glazed Roasted Pecans and Cranberries 250g,9.99,2026-12-21
+STR-CA-001,SKU-BEV-7084,Niagara Sparkling Ice Cider Non-Alcoholic 750ml,8.79,2026-12-22
+STR-CA-001,SKU-PAN-7085,Saskatchewan Organic Red Split Lentils 1kg,5.29,2026-12-23
+STR-CA-001,SKU-COF-7001,Ethiopian Yirgacheffe Single Origin Coffee 340g,21.50,2026-12-24
+STR-AU-001,SKU-PAN-7086,Byron Bay Cold-Pressed Macadamia Nut Oil 250ml,14.50,2026-12-18
+STR-AU-001,SKU-SNK-7087,Queensland Dry-Roasted Salted Macadamias 225g,13.95,2026-12-19
+STR-AU-001,SKU-PAN-7088,Kangaroo Island Pure Ligurian Bee Honey 375g,15.80,2026-12-19
+STR-AU-001,SKU-BEV-7089,Melbourne Specialty Flat White Blend Beans 500g,24.00,2026-12-20
+STR-AU-001,SKU-DRY-7090,Gippsland Triple Cream Brie Cheese Wheel 200g,8.90,2026-12-21
+STR-AU-001,SKU-BAK-7091,Traditional Anzac Rolled Oat Golden Biscuits 300g,5.60,2026-12-22
+STR-AU-001,SKU-PER-7092,Australian Lemon Myrtle and Tea Tree Hand Wash 500ml,11.20,2026-12-23
+STR-AU-001,SKU-PAN-7093,Barossa Valley Extra Virgin Olive Oil 750ml,19.95,2026-12-24
